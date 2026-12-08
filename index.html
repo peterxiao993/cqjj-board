@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>催收业绩看板</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--mute:#6b7280;--line:#e6e8ec;--acc:#2563eb;--acc2:#eef3ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#171b23;--ink:#e6e8ee;--mute:#9aa3b2;--line:#262c37;--acc:#60a5fa;--acc2:#1b2638;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+.ts{color:var(--mute);font-size:12px}
+.ts b{color:var(--ink);font-weight:600}
+/* project tabs */
+.ptabs{display:flex;gap:6px;margin:16px 0 12px;border-bottom:1px solid var(--line)}
+.ptabs button{border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--mute);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ptabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.ptabs small{font-weight:400;font-size:11px;margin-left:4px}
+/* team */
+.tbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.tbar select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit}
+.warn{background:color-mix(in srgb,var(--warn) 12%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+.warn summary{cursor:pointer}
+.warn .ml{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.warn .ml i{color:var(--mute);font-style:normal;font-size:12px}
+.team{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:500;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);vertical-align:1px}
+.modebar{display:flex;align-items:center;gap:10px;margin:12px 0 0}
+.modebar .ml{color:var(--mute);font-size:13px}
+.tk{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.tsec{margin-bottom:14px}
+.tnote{font-size:12px;color:var(--mute);margin-left:10px}
+#tview table{display:table!important;width:100%} #tview thead{display:table-header-group!important} #tview tbody{display:table-row-group!important} #tview tr{display:table-row!important} #tview td,#tview th{display:table-cell!important}
+@media (max-width:640px){ #tview .ca{display:none!important} #tview td,#tview th{padding:7px 5px;font-size:12px} .tsec{overflow-x:auto} }
+.en{display:block;font-size:.78em;font-weight:400;color:var(--mute);line-height:1.25;letter-spacing:0}
+.tag .en,.team .en,.hidebtn .en,.src .en,.ck .en,.tnote .en,.hidnote .en,.ts .en{display:inline;margin-left:4px}
+.seg button .en,.ptabs button .en{font-size:10px}
+.ynote .en,.foot .en{display:none}
+button.on .en,.on .en,.copy .en{color:inherit;opacity:.85}
+.ts .en{margin-right:6px}
+.hidnote{font-size:12px;color:var(--mute);padding:0 16px}
+.hidnote:not(:empty){padding:8px 16px;border-bottom:1px solid var(--line)}
+.hidebtn{margin-left:8px;border:1px solid var(--line);background:none;color:var(--mute);border-radius:6px;font-size:11px;padding:0 6px;cursor:pointer;opacity:0;vertical-align:1px}
+tr:hover .hidebtn{opacity:1}
+@media (hover:none){.hidebtn{opacity:1}}
+.team.miss{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+/* yesterday */
+.ynote{color:var(--mute);font-size:12px;margin:-2px 0 12px}
+.ysec{margin-bottom:16px}
+.copy{border:0;background:var(--acc);color:#fff;border-radius:8px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+@media (max-width:640px){ #jbody table{display:table!important;width:100%} #jbody thead{display:table-header-group!important} #jbody tbody{display:table-row-group!important} #jbody tr{display:table-row!important} #jbody td,#jbody th{display:table-cell!important;padding:8px 6px;font-size:13px} #jbody .rate i{width:36px} .ytbl thead{display:table-header-group} .ytbl,.ytbl tbody{display:table;width:100%} .ytbl tr{display:table-row!important;padding:0} .ytbl td,.ytbl th{display:table-cell;padding:7px 6px;font-size:12px} .ysec{overflow-x:auto} }
+/* stage overview cards */
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.sc{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.sc.on{border-color:var(--acc);background:var(--acc2)}
+.sc.off{opacity:.55;cursor:default}
+.sc .n{font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.sc .n span{font-size:11px;font-weight:500;color:var(--mute)}
+.sc .m{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--mute)}
+.sc .m b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+/* section */
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sech{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sech h2{font-size:16px;margin:0}
+.sech .src{color:var(--mute);font-size:12px;font-weight:400;margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-bottom:1px solid var(--line);overflow:hidden}
+.kpi{background:var(--card);padding:10px 16px;box-shadow:1px 1px 0 var(--line)}
+.kpi .l{color:var(--mute);font-size:12px}
+.kpi .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);padding:5px 11px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--acc);color:#fff}
+input[type=search]{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;width:170px}
+label.ck{color:var(--mute);font-size:12px;display:flex;gap:4px;align-items:center}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:600;cursor:pointer;user-select:none;background:var(--card)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th .ar{opacity:.6;margin-left:3px}
+tr:last-child td{border-bottom:0}
+tr.dim td{color:var(--mute)}
+.rk{color:var(--mute);font-size:12px;width:28px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px}
+.on-l{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.off-l{background:color-mix(in srgb,var(--mute) 15%,transparent);color:var(--mute)}
+.rate{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.rate i{display:block;height:6px;width:64px;background:var(--line);border-radius:3px;overflow:hidden}
+.rate i b{display:block;height:100%}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.foot{color:var(--mute);font-size:12px;margin-top:10px}
+/* mobile: table -> cards */
+@media (max-width:640px){
+  h1{font-size:18px}
+  .stages{grid-template-columns:repeat(2,1fr)}
+  input[type=search]{width:100%}
+  .bar{width:100%}
+  table thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{display:grid!important;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  td{border:0;padding:0;white-space:normal}
+  td.rk{display:none}
+  td.c-staff{grid-column:1;font-weight:600}
+  td.c-v0{grid-column:2;grid-row:1}
+  td.c-acct{grid-column:1;color:var(--mute);font-size:12px}
+  td.c-online{grid-column:2;grid-row:2;text-align:right}
+  td.c-v1{grid-column:1/3;font-size:12px;color:var(--mute);text-align:left!important}
+  td.c-v1:before{content:attr(data-l) " "}
+  td.c-v1 .rate{display:inline-flex}
+  .rate i{width:44px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>催收业绩看板</h1>
+    <div class="ts">数据抓取时间 <b id="ts"></b></div>
+  </header>
+  <div class="modebar"><span class="ml">显示方式</span><div class="seg" id="modeSeg"><button data-m="product">按产品</button><button data-m="team">按团队</button></div></div>
+  <nav class="ptabs" id="ptabs"></nav>
+  <div id="tview" hidden>
+    <div class="tbar"><select id="tSel" aria-label="选择团队"></select><span class="tnote" id="tnote"></span></div>
+    <div class="kpis tk" id="tkpis"></div>
+    <div id="tbody"></div>
+  </div>
+  <div id="live">
+  <div class="warn" id="warn" hidden></div>
+  <div class="tbar"><select id="teamSel" aria-label="按团队筛选"></select></div>
+  <div class="stages" id="stages"></div>
+  <section class="sec" id="sec"></section>
+  </div>
+  <div id="yview" hidden>
+    <div class="ynote noen">昨日全天的最终数据，按 T1 → T0 → S1 → S2 排列。「昨日成绩」：T1 / T0 为还款率，S1 为还款笔数，S2 为还款金额（₹）。列顺序为 阶段 / 员工账户 / 团队 / 昨日成绩 / 时长，点「一键复制」后可直接粘贴到 CQJJ 后台录入。<br>已去掉没有分配案件的行；同一员工如果在两个阶段都有案件，会各占一行。<span class="en">Yesterday's final results, ordered T1 → T0 → S1 → S2. "Yesterday's Result" = repayment rate for T1/T0, collected cases for S1, collected amount (₹) for S2. Rows with no assigned cases are removed; a person with cases in two stages appears once per stage.</span></div>
+    <div id="ybody"></div>
+  </div>
+  <div id="jview" hidden>
+    <div class="ynote noen">外包金果当天的实时业绩：只统计 CQJJ 开头的员工，「回款工单」= 报表里的 Received Payment Work Orders。员工名字按金果后台原样显示，和 XW / ST 的团队对照表无关。<span class="en">Jinguo (outsourced) real-time results for today: CQJJ employees only; "Received Payment Orders" = Received Payment Work Orders in the report. Names are shown exactly as in the Jinguo system.</span></div>
+    <section class="sec" id="jbody"></section>
+  </div>
+  <div class="foot noen" id="foot">团队来自「员工团队对照表」，按员工账户匹配。汇总指标只统计有员工的行（员工账户为"/"或为空的行不计入）。平均值为简单平均。点击表头可以排序。<span class="en">Teams come from the team mapping sheet (matched by employee account). Totals only count rows with an employee; averages are simple averages. Click a column header to sort.</span></div>
+</div>
+
+<!-- 金果成绩数据（独立于下面的看板数据块，实时/昨日任务不会改动它） -->
+<script id="jdata" type="application/json">{"date": "2026-12-08", "at": "2026-12-08 16:37", "source": "Agent Reach · Collection Analysis Report · Employee Performance", "rows": [["CQJJ-BUSRA BEPARI", "2144", 6], ["CQJJ-2-Gunjan", "2390", 6], ["CQJJ-SHAHNAZ PARVIN", "2142", 4], ["CQJJ-MD RAYHAN HOWLADER", "2143", 2], ["CQJJ-3-JYOTI KATARA", "2425", 1]]}</script>
+<!-- 数据区：定时任务只替换这里的 JSON -->
+<script id="data" type="application/json">{"snapshot": "2026-12-08 16:37", "teams": {"CQJJ-Ragini": "ACC", "CQJJ-MD.SAGOR AHMED": "AKA", "CQJJ-Anil Bansal": "ACC", "CQJJ-Shivam Chaudhary": "MCD", "CQJJ-Shiv Shankar Mahato": "ATS", "CQJJ-Prashant Chauhan": "MCD", "CQJJ-Kumkum Kumari": "ATS", "CQJJ-Mukul Kumar": "ACC", "CQJJ-Pushpendra Sharma": "ATS", "CQJJ-Suman Maity": "MA", "CQJJ-Ankit Sharma": "ATS", "CQJJ-Devesh Kumar Sharma": "ATS", "CQJJ-Yash Sharma096": "ATS", "CQJJ-MD.AKASH": "AKA", "CQJJ-Gunjan": "ACC", "CQJJ-Sunil Kumar040": "ACC", "CQJJ-Prince Chauhan": "MCD", "CQJJ-Preeti": "ACC", "CQJJ-Md. Shopon": "AKA", "CQJJ-JYOTI KATARA": "ACC", "CQJJ-Sharad Gaur": "MCD", "CQJJ-Harshi Srivastava": "MCD", "CQJJ-MST. MOUURI AKTER": "JH", "CQJJ-Abhay Pratap Singh708": "ACC", "CQJJ-Deepika Gupta": "MCD", "CQJJ-MD. MOSHIN": "AKA", "CQJJ-Yogita Kumari": "ACC", "CQJJ-Anuradha": "ACC", "CQJJ-Tanuj Sharma": "MCD", "CQJJ-Tarun Kumar": "MCD", "CQJJ-Kusum": "ACC", "CQJJ-Md. Eastemat Hosen": "JH", "CQJJ-SABNAM PERVEEN": "JH", "CQJJ-MD. HABIBUL BASHER": "AKA", "CQJJ-REFAT HASAN": "JH", "CQJJ-Sk Nasiruddin": "MCD", "CQJJ-Bharti Kumari": "MA", "CQJJ-Mohommad Saddam Husain": "ACC", "CQJJ-Ajay Wadbude": "MCD", "CQJJ-Farman Khan": "MA", "CQJJ-Abhilash Kumar Mandal": "MA", "CQJJ-Piyali Ganguly": "MA", "CQJJ-Anish Kumar414": "MCD", "CQJJ-Shweta Vikesh Terdalkar": "MCD", "CQJJ-SUMANA JANA": "ATS", "CQJJ-Prince Prasad Verma": "MA", "CQJJ-Sachin Kumar": "MCD", "CQJJ-Ashish Kumar Verma": "ATS", "CQJJ-MD. RIMON HASAN": "JH", "CQJJ-MD. SAYEM AHMED": "AKA", "CQJJ-Zaimib Sheikh": "AN", "CQJJ-Priti Gupta": "AN", "CQJJ-Lalan Kumar Anand": "AN", "CQJJ-Nitish Kumar Mandal": "AN", "CQJJ-Ayindrika Das": "AN", "CQJJ-Anurag": "AN", "CQJJ-Saniya Sultana": "AN", "CQJJ-BIPASHA DAS": "JH", "CQJJ-Sachin Bhardwaj": "MCD", "CQJJ-MD. KAUSAR RAHMAN": "JH", "CQJJ-Nilufar Perween": "MA", "CQJJ-Krishna Kumar Yadav": "ATS", "CQJJ-MST. SALMA": "TH", "CQJJ-FARJANAAKTER SHANTA": "TH", "CQJJ-Niraj Kumar Gupta": "ATS", "CQJJ-Dipon Paul": "AN", "CQJJ-Sarika Sengar": "ACC", "CQJJ-MD. ASRAF HOSSAIN RIYADH": "AKA", "CQJJ-NASIMA WAJED": "AKA", "CQJJ-DONA AFRIN JUI": "AKA", "CQJJ-Sachin Kumar406": "MCD", "CQJJ-BIR-Nur- nahar": "JH", "CQJJ-Krishna Gopal Sharma": "ATS", "CQJJ-Sanchit Chauhan": "MCD", "CQJJ-Pawan Kumar": "MCD", "CQJJ-Gogi Kaur": "MCD", "CQJJ-Deepak Kumar": "MCD", "CQJJ-Satendra Kumar": "MCD", "CQJJ-MD RAYHAN HOWLADER": "TH", "CQJJ-BUSRA BEPARI": "TH", "CQJJ-SHAHNAZ PARVIN": "TH", "CQJJ-2-Gunjan": "ACC", "CQJJ-3-JYOTI KATARA": "ACC", "CQJJ-Purnima Sharma": "MCD", "CQJJ-Saurabh Singh": "MCD", "CQJJ-MD ARIF RANA": "TH", "CQJJ-MD. SHAHARIA EMON RABBI": "AKA", "CQJJ-ABU SALEH MOHAMMAD FAHIM": "TH", "CQJJ-MOHAMMAD ASHIKUR RAHMAN ALVI": "TH", "CQJJ-Rakesh Kumar981": "ATS", "CQJJ-Sujeet Kumar": "ATS", "CQJJ-Sourabh Kumar Singh": "ATS", "CQJJ-MD. HASAN": "AKA"}, "projects": [{"id": "XW", "name": "XW", "stages": [{"id": "T-1", "source": "前催业绩报表", "date": "2026-12-08", "at": "2026-12-08 16:35", "cols": [{"k": "rate", "t": "还款率", "type": "pct", "agg": "avg", "kpi": "平均还款率", "short": "还款率"}, {"k": "freq", "t": "催收频次", "type": "num", "agg": "avg", "kpi": "平均催收频次", "short": "催收频次"}, {"k": "mins", "t": "时长(min)", "type": "mins", "agg": "avg", "kpi": "平均在线时长(min)", "short": "平均时长"}], "rows": [["CQJJ-T-1-002", "CQJJ-MD. SAYEM AHMED", "在线", "51.85%", "3.19", "403"], ["CQJJ-T-1-006", "CQJJ-MD.SAGOR AHMED", "在线", "35.71%", "3.96", "363"], ["CQJJ-T-1-003", "CQJJ-Abhay Pratap Singh708", "在线", "28.57%", "2.36", "373"], ["CQJJ-T-1-007", "CQJJ-Anil Bansal", "在线", "25.00%", "2.61", "321"], ["CQJJ-T-1-004", "CQJJ-Md. Shopon", "在线", "25.00%", "2.5", "369"], ["CQJJ-T-1-005", "CQJJ-Ragini", "在线", "21.43%", "3.21", "379"], ["CQJJ-T-1-001", "CQJJ-MD. MOSHIN", "在线", "14.29%", "3.07", "372"]]}, {"id": "T0", "source": "前催业绩报表", "date": "2026-12-08", "at": "2026-12-08 16:35", "cols": [{"k": "rate", "t": "还款率", "type": "pct", "agg": "avg", "kpi": "平均还款率", "short": "还款率"}, {"k": "freq", "t": "催收频次", "type": "num", "agg": "avg", "kpi": "平均催收频次", "short": "催收频次"}, {"k": "mins", "t": "时长(min)", "type": "mins", "agg": "avg", "kpi": "平均在线时长(min)", "short": "平均时长"}], "rows": [["HC-CQJJ-T0-003", "CQJJ-Sharad Gaur", "在线", "26.92%", "3.35", "422"], ["HC-CQJJ-T0-022", "CQJJ-Sachin Bhardwaj", "在线", "19.23%", "4.54", "409"], ["HC-CQJJ-T0-001", "CQJJ-Prashant Chauhan", "在线", "11.54%", "3.73", "400"], ["HC-CQJJ-T0-009", "CQJJ-Deepak Kumar", "在线", "12.00%", "2.04", "407"], ["HC-CQJJ-T0-032", "CQJJ-Shiv Shankar Mahato", "离线", "7.69%", "4.85", "379"], ["HC-CQJJ-T0-002", "CQJJ-Niraj Kumar Gupta", "离线", "7.69%", "2", "293"], ["HC-CQJJ-T0-033", "CQJJ-Sachin Kumar406", "在线", "7.69%", "2.54", "412"], ["HC-CQJJ-T0-010", "CQJJ-Shivam Chaudhary", "在线", "4.17%", "4.38", "417"]]}, {"id": "S1", "source": "逾期业绩报表 · B库存视角 · 笔数报表", "date": "2026-12-08", "at": "2026-12-08 16:35", "cols": [{"k": "pay", "t": "还款(笔)", "type": "count", "agg": "sum", "kpi": "还款笔数合计", "short": "还款笔数"}, {"k": "mins", "t": "时长(min)", "type": "mins", "agg": "avg", "kpi": "平均在线时长(min)", "short": "平均时长"}], "rows": [["HC-CQJJ-S1-015", "CQJJ-MD.AKASH", "在线", "2", "223"], ["HC-CQJJ-S1-006", "CQJJ-Deepika Gupta", "在线", "1", "381"], ["HC-CQJJ-S1-003", "CQJJ-Bharti Kumari", "离线", "1", "391"], ["HC-CQJJ-S1-013", "CQJJ-Ajay Wadbude", "在线", "0", "423"], ["HC-CQJJ-S1-009", "CQJJ-Farman Khan", "在线", "1", "394"], ["HC-CQJJ-S1-002", "CQJJ-Abhilash Kumar Mandal", "在线", "1", "391"]]}, {"id": "S2", "source": "逾期业绩报表 · B库存视角 · 金额报表", "date": "2026-12-08", "at": "2026-12-08 16:35", "cols": [{"k": "pay", "t": "还款金额", "type": "money", "agg": "sum", "kpi": "还款金额合计", "short": "还款金额"}, {"k": "mins", "t": "时长(min)", "type": "mins", "agg": "avg", "kpi": "平均在线时长(min)", "short": "平均时长"}], "rows": [["HC-CQJJ-S2-006", "CQJJ-Abhay Pratap Singh708", "在线", "0", "374"], ["HC-CQJJ-S2-013", "CQJJ-Yogita Kumari", "在线", "0", "272"], ["HC-CQJJ-S2-012", "CQJJ-Tarun Kumar", "在线", "0", "354"], ["HC-CQJJ-S2-002", "CQJJ-FARJANAAKTER SHANTA", "在线", "0", "371"], ["HC-CQJJ-S2-011", "CQJJ-Harshi Srivastava", "在线", "0", "344"], ["HC-CQJJ-S2-006", "CQJJ-Kusum", "离线", "0", "262"], ["HC-CQJJ-S2-003", "CQJJ-Suman Maity", "离线", "0", "—"], ["HC-CQJJ-S2-019", "CQJJ-Piyali Ganguly", "在线", "0", "363"], ["HC-CQJJ-S2-009", "CQJJ-Nilufar Perween", "在线", "0", "133"], ["HC-CQJJ-S2-004", "CQJJ-Krishna Kumar Yadav", "在线", "0", "358"], ["HC-CQJJ-S2-008", "CQJJ-NASIMA WAJED", "在线", "₹3,587", "388"], ["HC-CQJJ-S2-005", "CQJJ-Sarika Sengar", "在线", "0", "261"], ["HC-CQJJ-S2-007", "CQJJ-Gogi Kaur", "在线", "0", "409"], ["HC-CQJJ-S2-016", "CQJJ-Purnima Sharma", "离线", "0", "122"], ["HC-CQJJ-S2-030", "CQJJ-Sanchit Chauhan", "在线", "0", "377"], ["HC-CQJJ-S2-020", "CQJJ-MD. SHAHARIA EMON RABBI", "在线", "0", "314"], ["HC-CQJJ-S2-018", "CQJJ-ABU SALEH MOHAMMAD FAHIM", "在线", "0", "375"], ["HC-CQJJ-S2-009", "CQJJ-MOHAMMAD ASHIKUR RAHMAN ALVI", "在线", "0", "360"], ["HC-CQJJ-S2-017", "CQJJ-MD ARIF RANA", "在线", "0", "350"], ["HC-CQJJ-S2-024", "", "离线", "0", "—"]]}]}, {"id": "ST", "name": "ST", "stages": [{"id": "T-1", "source": "前催业绩报表", "date": "2026-12-08", "at": "2026-12-08 16:35", "cols": [{"k": "rate", "t": "还款率", "type": "pct", "agg": "avg", "kpi": "平均还款率", "short": "还款率"}, {"k": "freq", "t": "催收频次", "type": "num", "agg": "avg", "kpi": "平均催收频次", "short": "催收频次"}, {"k": "mins", "t": "时长(min)", "type": "mins", "agg": "avg", "kpi": "平均在线时长(min)", "short": "平均时长"}], "rows": [["CQJJ-T-1-002", "CQJJ-Mukul Kumar", "在线", "44.44%", "1.86", "368"], ["CQJJ-T-1-005", "CQJJ-Kumkum Kumari", "在线", "42.86%", "2.43", "395"], ["CQJJ-T-1-003", "CQJJ-Ashish Kumar Verma", "在线", "30.30%", "2", "228"], ["CQJJ-T-1-004", "CQJJ-Anuradha", "在线", "15.15%", "2.39", "355"], ["CQJJ-T-1-001", "CQJJ-Saurabh Singh", "在线", "8.57%", "1.89", "393"]]}, {"id": "T0", "source": "前催业绩报表", "date": "2026-12-08", "at": "2026-12-08 16:35", "cols": [{"k": "rate", "t": "还款率", "type": "pct", "agg": "avg", "kpi": "平均还款率", "short": "还款率"}, {"k": "freq", "t": "催收频次", "type": "num", "agg": "avg", "kpi": "平均催收频次", "short": "催收频次"}, {"k": "mins", "t": "时长(min)", "type": "mins", "agg": "avg", "kpi": "平均在线时长(min)", "short": "平均时长"}], "rows": [["CQJJ-T0-003", "CQJJ-Ankit Sharma", "离线", "28.57%", "2.48", "329"], ["CQJJ-T0-004", "CQJJ-Pushpendra Sharma", "在线", "28.57%", "3.05", "344"], ["CQJJ-T0-005", "CQJJ-Devesh Kumar Sharma", "在线", "23.81%", "2.9", "387"], ["CQJJ-T0-001", "CQJJ-Krishna Gopal Sharma", "在线", "20.00%", "2.7", "382"], ["CQJJ-T0-005", "/", "离线", "0.00%", "", "0"], ["CQJJ-T0-004", "/", "离线", "0.00%", "", "0"]]}, {"id": "S1", "source": null, "rows": null, "note": "今日后台无此阶段数据"}, {"id": "S2", "source": "逾期业绩报表 · B库存视角 · 金额报表", "date": "2026-12-08", "at": "2026-12-08 16:35", "cols": [{"k": "pay", "t": "还款金额", "type": "money", "agg": "sum", "kpi": "还款金额合计", "short": "还款金额"}, {"k": "mins", "t": "时长(min)", "type": "mins", "agg": "avg", "kpi": "平均在线时长(min)", "short": "平均时长"}], "rows": [["CQJJ-S2-011", "CQJJ-Rakesh Kumar981", "离线", "0", "160"], ["CQJJ-S2-012", "CQJJ-Sujeet Kumar", "离线", "0", "61"], ["CQJJ-S2-013", "CQJJ-Sourabh Kumar Singh", "在线", "0", "236"]]}]}], "yesterday": {"date": "2026-12-07", "at": "2026-12-08 16:38", "projects": {"XW": [["T-1", "CQJJ-Ragini", 80, null, null, 762], ["T-1", "CQJJ-Md. Shopon", 70, null, null, 667], ["T-1", "CQJJ-MD. MOSHIN", 66.67, null, null, 836], ["T-1", "CQJJ-MD.SAGOR AHMED", 63.33, null, null, 614], ["T-1", "CQJJ-MD. SAYEM AHMED", 60, null, null, 683], ["T-1", "CQJJ-Anil Bansal", 51.61, null, null, 803], ["T-1", "CQJJ-Abhay Pratap Singh708", 51.61, null, null, 844], ["T0", "CQJJ-Sachin Kumar406", 48, null, null, 719], ["T0", "CQJJ-Prashant Chauhan", 42.31, null, null, 672], ["T0", "CQJJ-Sachin Bhardwaj", 40, null, null, 689], ["T0", "CQJJ-Shivam Chaudhary", 40, null, null, 597], ["T0", "CQJJ-Shiv Shankar Mahato", 34.62, null, null, 699], ["T0", "CQJJ-Sharad Gaur", 24, null, null, 661], ["T0", "CQJJ-Deepak Kumar", 20.83, null, null, 851], ["T0", "CQJJ-Niraj Kumar Gupta", 19.23, null, null, 580], ["S1", "CQJJ-Farman Khan", null, 4, null, 799], ["S1", "CQJJ-Abhilash Kumar Mandal", null, 2, null, 829], ["S1", "CQJJ-MD.AKASH", null, 1, null, 649], ["S1", "CQJJ-Deepika Gupta", null, 1, null, 771], ["S1", "CQJJ-Bharti Kumari", null, 0, null, 789], ["S1", "CQJJ-Ajay Wadbude", null, 0, null, 706], ["S1", "CQJJ-Piyali Ganguly", null, 0, null, 633], ["S2", "CQJJ-NASIMA WAJED", null, null, 2575, 743], ["S2", "CQJJ-Abhay Pratap Singh708", null, null, 0, 844], ["S2", "CQJJ-Yogita Kumari", null, null, 0, 798], ["S2", "CQJJ-Tarun Kumar", null, null, 0, 667], ["S2", "CQJJ-FARJANAAKTER SHANTA", null, null, 0, 762], ["S2", "CQJJ-Harshi Srivastava", null, null, 0, 683], ["S2", "CQJJ-Kusum", null, null, 0, 535], ["S2", "CQJJ-Suman Maity", null, null, 0, null], ["S2", "CQJJ-Piyali Ganguly", null, null, 0, 633], ["S2", "CQJJ-Nilufar Perween", null, null, 0, 646], ["S2", "CQJJ-Krishna Kumar Yadav", null, null, 0, 552], ["S2", "CQJJ-Sarika Sengar", null, null, 0, 631], ["S2", "CQJJ-Gogi Kaur", null, null, 0, 682], ["S2", "CQJJ-Satendra Kumar", null, null, 0, 531], ["S2", "CQJJ-Purnima Sharma", null, null, 0, 743], ["S2", "CQJJ-Sanchit Chauhan", null, null, 0, 526], ["S2", "CQJJ-MD. SHAHARIA EMON RABBI", null, null, 0, 64], ["S2", "CQJJ-ABU SALEH MOHAMMAD FAHIM", null, null, 0, 92], ["S2", "CQJJ-MOHAMMAD ASHIKUR RAHMAN ALVI", null, null, 0, 65], ["S2", "CQJJ-MD ARIF RANA", null, null, 0, 604]], "ST": [["T-1", "CQJJ-Mukul Kumar", 60.61, null, null, 845], ["T-1", "CQJJ-Kumkum Kumari", 53.13, null, null, 705], ["T-1", "CQJJ-Saurabh Singh", 39.39, null, null, 854], ["T-1", "CQJJ-Anuradha", 38.71, null, null, 841], ["T-1", "CQJJ-Ashish Kumar Verma", 31.25, null, null, 615], ["T0", "CQJJ-Ankit Sharma", 48, null, null, 724], ["T0", "CQJJ-Krishna Gopal Sharma", 45.45, null, null, 706], ["T0", "CQJJ-Pushpendra Sharma", 29.17, null, null, 794], ["T0", "CQJJ-Devesh Kumar Sharma", 12, null, null, 756]]}}}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+try { const jd = document.getElementById("jdata"); if (jd) D.jinguo = JSON.parse(jd.textContent); } catch(e) {}
+const $ = id => document.getElementById(id);
+// 昨日数据页专用：后台的 T-1 在 CQJJ 系统里叫 T1（只改昨日数据的显示和复制）
+const LBL = id => id === "T-1" ? "T1" : id;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum = a => a.reduce((s,x)=>s+x,0);
+const avg = a => a.length ? sum(a)/a.length : null;
+
+function parseVal(v){
+  if (v == null) return null;
+  const s = String(v).replace(/[₹,%\s]/g, "");
+  if (s === "" || s === "—" || s === "--" || s === "-") return null;
+  const n = parseFloat(s); return isNaN(n) ? null : n;
+}
+function fmt(v, type){
+  if (v == null) return "--";
+  if (type === "pct") return v.toFixed(2) + "%";
+  if (type === "money") return "₹" + Math.round(v).toLocaleString("en-IN");
+  if (type === "mins" || type === "count") return Math.round(v).toLocaleString("en-IN");
+  return String(Math.round(v*100)/100);
+}
+function fmtAgg(v, c){
+  if (v == null) return "--";
+  if (c.type === "mins" && c.agg === "avg") return Math.round(v).toString();
+  if (c.type === "num") return v.toFixed(2);
+  return fmt(v, c.type);
+}
+
+// normalise rows -> objects
+D.projects.forEach(p => p.stages.forEach(s => {
+  if (!s.rows) return;
+  s.rows = s.rows.map(r => {
+    const o = {acct:r[0], staff:(r[1]||"").trim(), online:r[2]};
+    s.cols.forEach((c,i) => o[c.k] = parseVal(r[3+i]));
+    o.noStaff = !o.staff || o.staff === "/";
+    return o;
+  });
+  s.max = {};
+  s.cols.forEach(c => s.max[c.k] = Math.max(0, ...s.rows.filter(d=>!d.noStaff).map(d => d[c.k] || 0)));
+}));
+
+const TEAMS = D.teams || {};
+const teamOf = d => d.noStaff ? null : (TEAMS[d.staff] || null);
+const UNMATCHED = "__none__";
+const teamOk = d => st.team === "全部" || (st.team === UNMATCHED ? (!d.noStaff && !teamOf(d)) : teamOf(d) === st.team);
+// 隐藏规则：①离线且没有在线时长、也没有业绩的人（一般是当天被换下的人）；②手动点「隐藏」的人（只在本浏览器、只对当天生效）
+let MANUAL = {};
+try { MANUAL = JSON.parse(localStorage.getItem("cq_hidden") || "{}"); } catch(e) { MANUAL = {}; }
+const hkey = (s, d) => [st.p, s.id, s.date || "", d.acct, d.staff].join("|");
+const isIdle = (s, d) => !d.noStaff && d.online === "离线" && (d.mins == null || d.mins === 0) && !(d[s.cols[0].k] > 0);
+const isManual = (s, d) => !!MANUAL[hkey(s, d)];
+const isHidden = (s, d) => (st.hideIdle && isIdle(s, d)) || isManual(s, d);
+function saveManual(){ try { localStorage.setItem("cq_hidden", JSON.stringify(MANUAL)); } catch(e) {} }
+function stats(s){
+  const staff = s.rows.filter(d => !d.noStaff && teamOk(d) && !isHidden(s, d));
+  const out = {staff: staff.length, online: staff.filter(d => d.online === "在线").length, agg: {}};
+  s.cols.forEach(c => {
+    const vals = staff.map(d => d[c.k]).filter(x => x !== null);
+    out.agg[c.k] = c.agg === "sum" ? sum(vals) : avg(vals);
+  });
+  const first = s.cols[0];
+  out.zero = staff.filter(d => d[first.k] === 0).length;
+  return out;
+}
+
+let st = {p: D.projects[0].id, s: null, on: "全部", q: "", hide: true, sort: null, dir: -1, team: "全部", hideIdle: true};
+function fromHash(){
+  st.mode = "product";
+  if (location.hash.startsWith("#team")) { st.mode = "team"; const t = decodeURIComponent(location.hash.slice(6)); if (t) st.tteam = t; return; }
+  if (location.hash === "#yesterday") { st.p = "Y"; return; }
+  if (location.hash === "#jinguo") { st.p = "J"; return; }
+  const m = location.hash.slice(1).split("-");
+  if (m[0] && D.projects.some(p => p.id === m[0])) { st.p = m[0]; st.s = m.slice(1).join("-") || null; }
+}
+fromHash();
+const proj = () => D.projects.find(p => p.id === st.p);
+const stage = () => proj().stages.find(x => x.id === st.s);
+function pickStage(){
+  const p = proj();
+  if (!st.s || !p.stages.some(s => s.id === st.s)) st.s = (p.stages.find(s => s.rows) || p.stages[0]).id;
+}
+$("ts").textContent = D.snapshot;
+document.querySelector(".ts").firstChild.textContent = "最近更新 ";
+
+function renderTabs(){
+  $("ptabs").innerHTML = D.projects.map(p => {
+    const ready = p.stages.some(s => s.rows);
+    return `<button data-p="${p.id}" class="${p.id===st.p?'on':''}">${esc(p.name)}${ready?'':'<small>待接入</small>'}</button>`;
+  }).join("") + (D.jinguo ? `<button data-p="J" class="${st.p==='J'?'on':''}">金果成绩</button>` : "")
+    + (D.yesterday ? `<button data-p="Y" class="${st.p==='Y'?'on':''}">昨日数据<small>${esc(D.yesterday.date.slice(5))}</small></button>` : "");
+}
+$("ptabs").onclick = e => { const b = e.target.closest("button"); if(!b) return; st.p = b.dataset.p; st.s = null; st.sort = null; go(); };
+
+function renderStages(){
+  $("stages").innerHTML = proj().stages.map(s => {
+    if (!s.rows) return `<button class="sc off" disabled><div class="n">${esc(s.id)}<span>${s.note?'无数据':'待接入'}</span></div><div class="m"><div>${esc(s.note||'尚未抓取')}</div></div></button>`;
+    const k = stats(s);
+    if (st.team !== "全部" && !k.staff) return `<button class="sc off" data-s="${s.id}"><div class="n">${esc(s.id)}<span>0 人</span></div><div class="m"><div>该团队今天在此阶段没有人</div></div></button>`;
+    return `<button class="sc ${s.id===st.s?'on':''}" data-s="${s.id}">
+      <div class="n">${esc(s.id)}<span>${k.online}/${k.staff} 在线</span></div>
+      <div class="m">${s.cols.map(c => `<div>${esc(c.short||c.kpi)}<b>${fmtAgg(k.agg[c.k], c)}</b></div>`).join("")}</div>
+    </button>`;
+  }).join("");
+}
+$("stages").onclick = e => { const b = e.target.closest("button[data-s]"); if(!b) return; st.s = b.dataset.s; st.sort = null; go(); };
+
+function renderSection(){
+  const s = stage();
+  if (!s.rows) { $("sec").innerHTML = `<div class="empty">${esc(proj().name)} · ${esc(s.id)} ${s.note?"："+esc(s.note):"的数据还没有接入"}</div>`; return; }
+  if (!st.sort) { st.sort = s.cols[0].k; st.dir = -1; }
+  const k = stats(s);
+  const COLS = [{k:"staff",t:"员工账户"},{k:"acct",t:"分案账户"},{...s.cols[0],num:1},{k:"online",t:"在线状态"},...s.cols.slice(1).map(c=>({...c,num:1}))];
+  $("sec").innerHTML = `
+    <div class="sech">
+      <h2>${esc(proj().name)} · ${esc(s.id)}<span class="src">${esc(s.source||'')}${s.date?' · 报表日期 '+esc(s.date):''}${s.at?' · 抓取于 '+esc(s.at.slice(11)):''}</span></h2>
+      <div class="bar">
+        <div class="seg" id="onSeg">${["全部","在线","离线"].map(v=>`<button data-v="${v}" class="${v===st.on?'on':''}">${v}</button>`).join("")}</div>
+        <input type="search" id="q" placeholder="搜索员工 / 分案账户" value="${esc(st.q)}">
+        <label class="ck"><input type="checkbox" id="hide" ${st.hide?'checked':''}> 隐藏无员工行</label>
+        <label class="ck" title="离线、没有在线时长、也没有业绩的人，一般是当天被换下的人"><input type="checkbox" id="hideIdle" ${st.hideIdle?'checked':''}> 隐藏未上线的人</label>
+      </div>
+    </div>
+    <div class="hidnote" id="hidnote"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">员工数</div><div class="v">${k.staff}</div></div>
+      <div class="kpi"><div class="l">在线员工</div><div class="v">${k.online}</div></div>
+      ${s.cols.map(c => `<div class="kpi"><div class="l">${esc(c.kpi)}</div><div class="v">${fmtAgg(k.agg[c.k], c)}</div></div>`).join("")}
+      <div class="kpi"><div class="l">${esc(s.cols[0].t)}为 0</div><div class="v" style="color:${k.zero?'var(--bad)':'inherit'}">${k.zero}</div></div>
+    </div>
+    <table><thead><tr><th class="rk">#</th>${COLS.map(c=>`<th class="${c.num?'num':''}" data-k="${c.k}">${esc(c.t)}<span class="ar">${c.k===st.sort?(st.dir>0?'▲':'▼'):''}</span></th>`).join("")}</tr></thead>
+    <tbody id="tb"></tbody></table>`;
+  $("onSeg").onclick = e => { const btn = e.target.closest("button[data-v]"); if(!btn) return; st.on = btn.dataset.v; renderSection(); };
+  $("q").oninput = e => { st.q = e.target.value; renderRows(); };
+  $("hide").onchange = e => { st.hide = e.target.checked; renderRows(); };
+  $("hideIdle").onchange = e => { st.hideIdle = e.target.checked; renderStages(); renderSection(); };
+  $("sec").querySelector("thead").onclick = e => {
+    const th = e.target.closest("th[data-k]"); if(!th) return; const key = th.dataset.k;
+    if (st.sort === key) st.dir *= -1; else { st.sort = key; st.dir = COLS.find(c=>c.k===key).num ? -1 : 1; }
+    renderSection();
+  };
+  renderRows();
+}
+
+function barColor(c, v){
+  if (c.type !== "pct") return "var(--acc)";
+  return v>=20 ? "var(--ok)" : v>=10 ? "var(--warn)" : "var(--bad)";
+}
+function cell(s, c, d, cls){
+  const v = d[c.k];
+  const w = v==null ? 0 : c.type === "pct" ? Math.min(v,100) : (s.max[c.k] ? Math.min(v/s.max[c.k]*100,100) : 0);
+  const bar = cls === "c-v0" ? `<i><b style="width:${w}%;background:${barColor(c,v)}"></b></i>` : "";
+  return `<td class="num ${cls}" data-l="${esc(c.t)}"><div class="rate">${fmt(v,c.type)}${bar}</div></td>`;
+}
+
+function renderRows(){
+  const s = stage();
+  const q = st.q.trim().toLowerCase();
+  const staffRows = s.rows.filter(d => !d.noStaff && (st.team==="全部"||teamOk(d)));
+  const nIdle = staffRows.filter(d => st.hideIdle && isIdle(s, d) && !isManual(s, d)).length;
+  const nMan = staffRows.filter(d => isManual(s, d)).length;
+  $("hidnote").innerHTML = (nIdle || nMan) ? `已隐藏 ${nIdle + nMan} 人（不计入汇总）：${nIdle ? `未上线 ${nIdle} 人` : ""}${nIdle && nMan ? "，" : ""}${nMan ? `手动隐藏 ${nMan} 人 <a href="#" id="unhideAll">全部恢复</a>` : ""}` : "";
+  const ua = $("unhideAll"); if (ua) ua.onclick = e => { e.preventDefault(); staffRows.forEach(d => delete MANUAL[hkey(s, d)]); saveManual(); renderStages(); renderSection(); };
+  let rows = s.rows.filter(d => !isHidden(s, d) && (st.team==="全部"||teamOk(d)) && (st.on==="全部"||d.online===st.on) && (!st.hide||!d.noStaff) && (!q||(d.acct+" "+d.staff).toLowerCase().includes(q)));
+  rows.sort((a,b) => { const x=a[st.sort], y=b[st.sort]; if(x==null) return 1; if(y==null) return -1;
+    return (typeof x==="number" ? x-y : String(x).localeCompare(String(y))) * st.dir; });
+  $("tb").innerHTML = rows.map((d,i) => `<tr class="${d.noStaff?'dim':''}">
+    <td class="rk">${i+1}</td>
+    <td class="c-staff">${esc(d.noStaff?'（未分配员工）':d.staff)}${d.noStaff?'':(teamOf(d)?`<span class="team">${esc(teamOf(d))}</span>`:`<span class="team miss">未匹配团队</span>`)}${d.noStaff?'':`<button class="hidebtn" data-h="${esc(hkey(s, d))}" title="隐藏此人（不显示、不计入汇总）">隐藏</button>`}</td>
+    <td class="c-acct">${esc(d.acct)}</td>
+    ${cell(s, s.cols[0], d, "c-v0")}
+    <td class="c-online"><span class="tag ${d.online==='在线'?'on-l':'off-l'}">${esc(d.online)}</span></td>
+    ${s.cols.slice(1).map(c => cell(s, c, d, "c-v1")).join("")}</tr>`).join("")
+    || `<tr><td colspan="${5+s.cols.length}" class="empty">没有符合条件的数据</td></tr>`;
+  $("tb").querySelectorAll(".hidebtn").forEach(b => b.onclick = () => { MANUAL[b.dataset.h] = 1; saveManual(); renderStages(); renderSection(); });
+}
+
+function allStaff(){
+  const m = new Map();
+  D.projects.forEach(p => p.stages.forEach(s => (s.rows||[]).forEach(d => { if(!d.noStaff){ if(!m.has(d.staff)) m.set(d.staff, []); m.get(d.staff).push(p.id+" "+s.id); } })));
+  return m;
+}
+function renderTeamBar(){
+  const m = allStaff();
+  const miss = [...m.keys()].filter(k => !TEAMS[k]);
+  const teams = [...new Set([...m.keys()].map(k => TEAMS[k]).filter(Boolean))].sort();
+  $("teamSel").innerHTML = `<option value="全部">全部团队</option>` + teams.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("")
+    + (miss.length ? `<option value="${UNMATCHED}">未匹配团队（${miss.length}）</option>` : "");
+  $("teamSel").value = st.team;
+  if (!miss.length) { $("warn").hidden = true; return; }
+  $("warn").hidden = false;
+  $("warn").innerHTML = `<details><summary><b>${miss.length} 名员工未匹配团队</b>，请到「员工团队对照表」补上团队后，下次更新即可显示。</summary>
+    <div class="ml">${miss.map(k => `<span>${esc(k)} <i>${esc(m.get(k).join(" / "))}</i></span>`).join("")}</div></details>`;
+}
+$("teamSel").onchange = e => { st.team = e.target.value; st.sort = null; renderStages(); renderSection(); };
+
+function renderYesterday(){
+  const Y = D.yesterday;
+  const fmtRate = v => v==null ? "" : v.toFixed(2) + "%";
+  const fmtN = v => v==null ? "" : String(Math.round(v));
+  const HEAD = ["阶段","员工账户","团队","昨日成绩","时长(min)"];
+  const score = r => r[2]!=null ? fmtRate(r[2]) : r[3]!=null ? fmtN(r[3]) : fmtN(r[4]);
+  const line = r => [LBL(r[0]), r[1], TEAMS[r[1]]||"", score(r), fmtN(r[5])];
+  $("ybody").innerHTML = Object.entries(Y.projects).map(([pid, rows]) => {
+    const miss = rows.filter(r => !TEAMS[r[1]]).length;
+    return `
+    <section class="sec ysec">
+      <div class="sech"><h2>${esc(pid)} 昨日数据<span class="src">${esc(Y.date)} · 共 ${rows.length} 行${miss?` · <b style="color:var(--bad)">${miss} 人未匹配团队</b>`:''}</span></h2>
+        <div class="bar"><label class="ck"><input type="checkbox" class="yhead" data-p="${pid}" checked> 带表头</label>
+        <button class="copy" data-p="${pid}">一键复制</button></div></div>
+      <table class="ytbl"><thead><tr>${HEAD.map((h,i)=>`<th class="${i>2?'num':''}">${h}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(r => { const l = line(r);
+        return `<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td>${l[2]?esc(l[2]):'<span class="team miss">未匹配</span>'}</td><td class="num">${esc(l[3])}</td><td class="num">${esc(l[4])}</td></tr>`; }).join("")}</tbody></table>
+    </section>`; }).join("");
+  $("ybody").querySelectorAll(".copy").forEach(btn => btn.onclick = async () => {
+    const pid = btn.dataset.p, rows = Y.projects[pid];
+    const withHead = $("ybody").querySelector(`.yhead[data-p="${pid}"]`).checked;
+    const out = (withHead ? [HEAD] : []).concat(rows.map(line));
+    const tsv = out.map(r => r.join("\t")).join("\n");
+    try { await navigator.clipboard.writeText(tsv); btn.textContent = "已复制 ✓"; }
+    catch(e){ const ta = document.createElement("textarea"); ta.value = tsv; document.body.appendChild(ta); ta.select();
+      let ok=false; try{ ok=document.execCommand("copy"); }catch(_){} ta.remove(); btn.textContent = ok ? "已复制 ✓" : "复制失败，请手动选中表格复制"; }
+    setTimeout(() => btn.textContent = "一键复制", 2500);
+  });
+}
+
+function renderJinguo(){
+  const J = D.jinguo, rows = [...J.rows].sort((a,b) => b[2]-a[2] || a[0].localeCompare(b[0]));
+  const total = rows.reduce((t,r) => t + (+r[2]||0), 0), max = Math.max(1, ...rows.map(r => +r[2]||0));
+  const active = rows.filter(r => r[2] > 0).length;
+  $("jbody").innerHTML = `
+    <div class="sech"><h2>金果成绩 · 今日回款工单<span class="src">报表日期 ${esc(J.date)} · 抓取于 ${esc(J.at.slice(11))}（北京时间）</span></h2></div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">员工数</div><div class="v">${rows.length}</div></div>
+      <div class="kpi"><div class="l">回款工单合计</div><div class="v">${total}</div></div>
+      <div class="kpi"><div class="l">人均</div><div class="v">${rows.length ? (total/rows.length).toFixed(1) : "--"}</div></div>
+      <div class="kpi"><div class="l">有回款人数</div><div class="v">${active}</div></div>
+      <div class="kpi"><div class="l">回款为 0</div><div class="v" style="color:${rows.length-active?'var(--bad)':'inherit'}">${rows.length-active}</div></div>
+    </div>
+    <table class="ytbl"><thead><tr><th class="rk">#</th><th>员工</th><th>员工ID</th><th class="num">回款工单</th></tr></thead>
+    <tbody>${rows.map((r,i) => `<tr><td class="rk">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td>
+      <td class="num"><div class="rate">${r[2]}<i><b style="width:${(r[2]/max*100).toFixed(0)}%;background:var(--acc)"></b></i></div></td></tr>`).join("")}</tbody></table>`;
+}
+
+// ===== 团队模式：一个团队在所有产品、所有阶段的成绩 =====
+const normName = n => String(n || "").replace(/\s+/g, " ").trim().replace(/^CQJJ-\s*/i, "CQJJ-").replace(/^CQJJ-\d+-/i, "CQJJ-").toLowerCase();
+const TEAM_BY_NORM = {}; Object.entries(TEAMS).forEach(([k, v]) => { TEAM_BY_NORM[normName(k)] = v; });
+const jgTeam = name => TEAMS[name] || TEAM_BY_NORM[normName(name)] || null;
+function allTeams(){
+  const set = new Set(Object.values(TEAMS).filter(Boolean));
+  return [...set].sort();
+}
+function renderTeamMode(){
+  const teams = allTeams();
+  if (!st.tteam || !teams.includes(st.tteam)) st.tteam = teams[0];
+  $("tSel").innerHTML = teams.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  $("tSel").value = st.tteam;
+  const T = st.tteam, blocks = [], people = new Set(), onl = new Set(); let nIdle = 0;
+  D.projects.forEach(p => p.stages.forEach(s => {
+    if (!s.rows) return;
+    const all = s.rows.filter(d => !d.noStaff && TEAMS[d.staff] === T);
+    const rows = all.filter(d => !(st.hideIdle && isIdle(s, d)));
+    nIdle += all.length - rows.length;
+    if (!rows.length) return;
+    const c0 = s.cols[0];
+    rows.sort((a, b) => (b[c0.k] ?? -1) - (a[c0.k] ?? -1));
+    rows.forEach(d => { people.add(d.staff); if (d.online === "在线") onl.add(d.staff); });
+    const vals = rows.map(d => d[c0.k]).filter(v => v != null);
+    const agg = c0.agg === "sum" ? vals.reduce((a, b) => a + b, 0) : (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
+    const cols = s.cols;
+    blocks.push(`<section class="sec tsec"><div class="sech"><h2>${esc(p.name)} · ${esc(s.id)}<span class="src">${rows.length} 人 · ${esc(c0.kpi)} ${fmtAgg(agg, c0)} · 抓取于 ${esc((s.at||"").slice(11))}</span></h2></div>
+      <table class="ytbl"><thead><tr><th>员工</th><th class="ca">分案账户</th>${cols.map((c,i) => `<th class="num">${esc(c.t)}</th>${i===0?'<th>在线</th>':''}`).join("")}</tr></thead>
+      <tbody>${rows.map(d => `<tr><td>${esc(d.staff)}</td><td class="ca">${esc(d.acct)}</td>${cols.map((c,i) => `<td class="num">${fmt(d[c.k], c.type)}</td>${i===0?`<td><span class="tag ${d.online==='在线'?'on-l':'off-l'}">${esc(d.online)}</span></td>`:''}`).join("")}</tr>`).join("")}</tbody></table></section>`);
+  }));
+  // 金果
+  let jgN = 0;
+  if (D.jinguo) {
+    const rows = D.jinguo.rows.filter(r => jgTeam(r[0]) === T).sort((a, b) => b[2] - a[2]);
+    if (rows.length) {
+      jgN = rows.length; rows.forEach(r => people.add("金果:" + normName(r[0])));
+      const tot = rows.reduce((a, r) => a + (+r[2] || 0), 0);
+      blocks.push(`<section class="sec tsec"><div class="sech"><h2>金果 · 今日回款工单<span class="src">${rows.length} 人 · 合计 ${tot} · 抓取于 ${esc(D.jinguo.at.slice(11))}</span></h2></div>
+        <table class="ytbl"><thead><tr><th>员工</th><th>员工ID</th><th class="num">回款工单</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="num">${r[2]}</td></tr>`).join("")}</tbody></table></section>`);
+    }
+  }
+  const jgMiss = D.jinguo ? D.jinguo.rows.filter(r => !jgTeam(r[0])).map(r => r[0]) : [];
+  $("tnote").innerHTML = (nIdle ? `已隐藏未上线 ${nIdle} 人 · ` : "") + (jgMiss.length ? `<span style="color:var(--bad)">金果有 ${jgMiss.length} 人未匹配团队：${jgMiss.map(esc).join("、")}</span>` : "");
+  $("tkpis").innerHTML = `<div class="kpi"><div class="l">团队</div><div class="v">${esc(T)}</div></div>
+    <div class="kpi"><div class="l">今日出勤人员</div><div class="v">${people.size}</div></div>
+    <div class="kpi"><div class="l">涉及阶段/产品</div><div class="v">${blocks.length}</div></div>
+    <div class="kpi"><div class="l">在线（XW/ST）</div><div class="v">${onl.size}</div></div>`;
+  $("tbody").innerHTML = blocks.join("") || `<div class="empty">${esc(T)} 今天在各产品里都没有数据</div>`;
+}
+$("tSel").onchange = e => { st.tteam = e.target.value; go(); };
+$("modeSeg").onclick = e => { const btn = e.target.closest("button[data-m]"); if (!btn || btn.dataset.m === st.mode) return; st.mode = btn.dataset.m; go(); };
+
+function go(){
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === st.mode));
+  const isT = st.mode === "team";
+  $("tview").hidden = !isT; $("ptabs").hidden = isT;
+  if (isT) { ["live","yview","jview","foot"].forEach(id => $(id).hidden = true); history.replaceState(null, "", "#team-" + encodeURIComponent(st.tteam || "")); renderTeamMode(); history.replaceState(null, "", "#team-" + encodeURIComponent(st.tteam)); return; }
+  const isJ = st.p === "J";
+  $("jview").hidden = !isJ; $("foot").hidden = isJ;
+  if (isJ) { $("live").hidden = true; $("yview").hidden = true; history.replaceState(null, "", "#jinguo"); renderTabs(); renderJinguo(); return; }
+  const isY = st.p === "Y";
+  $("live").hidden = isY; $("yview").hidden = !isY;
+  if (isY) { history.replaceState(null, "", "#yesterday"); renderTabs(); renderYesterday(); return; }
+  pickStage(); history.replaceState(null, "", "#" + st.p + "-" + st.s); renderTabs(); renderTeamBar(); renderStages(); renderSection(); }
+window.addEventListener("hashchange", () => { fromHash(); st.sort = null; go(); });
+
+// ===== 中英对照：自动在中文下面加英文（截图给海外团队看） =====
+const EN_PHRASES = [
+ ["今日后台无此阶段数据","No data for this stage today"],["该团队今天在此阶段没有人","No team members in this stage today"],
+ ["今天在各产品里都没有数据"," has no data in any product today"],["复制失败，请手动选中表格复制","Copy failed — please select the table and copy manually"],
+ ["，请到「员工团队对照表」补上团队后，下次更新即可显示"," — add their team in the team sheet; it shows after the next update"],
+ ["离线、没有在线时长、也没有业绩的人，一般是当天被换下的人","Offline with no online time and no result (usually replaced today)"],
+ ["隐藏此人（不显示、不计入汇总）","Hide this person (excluded from totals)"],
+ ["没有符合条件的数据","No matching data"],["名员工未匹配团队"," employees without a team"],["人未匹配团队："," people without a team: "],["人未匹配团队"," people without a team"],
+ ["人（不计入汇总）："," people (excluded from totals): "],
+ ["催收业绩看板","Collection Performance Dashboard"],["金果成绩 · 今日回款工单","Jinguo · Today's Received Payment Orders"],["今日回款工单","Today's Received Payment Orders"],
+ ["前催业绩报表","Pre-due Performance Report"],["逾期业绩报表","Overdue Performance Report"],["B库存视角","Inventory View (B)"],["笔数报表","Count Report"],["金额报表","Amount Report"],
+ ["平均在线时长(min)","Avg Online Time (min)"],["还款笔数合计","Total Collected Cases"],["还款金额合计","Total Collected Amount"],["回款工单合计","Total Received Payment Orders"],
+ ["平均还款率","Avg Repayment Rate"],["平均催收频次","Avg Collection Freq"],["平均时长","Avg Time"],["时长(min)","Online Time (min)"],["还款(笔)","Collected (cases)"],
+ ["还款笔数","Collected Cases"],["还款金额","Collected Amount"],["还款率","Repayment Rate"],["催收频次","Collection Freq"],
+ ["隐藏无员工行","Hide rows without employee"],["隐藏未上线的人","Hide members not online"],["已隐藏未上线","Hidden (not online)"],
+ ["（未分配员工）","(No employee assigned)"],["未匹配团队","No team"],["全部团队","All teams"],["全部恢复","Restore all"],["手动隐藏","manually hidden"],
+ ["今日出勤人员","Members Working Today"],["涉及阶段/产品","Stages / Products"],["在线（XW/ST）","Online (XW/ST)"],["有回款人数","Members With Payments"],["回款为 0","No Payments"],
+ ["员工账户","Employee"],["分案账户","Case Account"],["在线状态","Status"],["在线员工","Online"],["员工数","Employees"],["员工ID","Employee ID"],["回款工单","Received Payment Orders"],
+ ["昨日成绩","Yesterday's Result"],["昨日数据","Yesterday"],["金果成绩","Jinguo Results"],["金果有","Jinguo has "],["金果","Jinguo"],
+ ["最近更新","Last updated"],["显示方式","View"],["按产品","By product"],["按团队","By team"],["报表日期","Report date"],["抓取于","fetched at"],["（北京时间）","(Beijing time)"],
+ ["待接入","Pending"],["无数据","No data"],["尚未抓取","Not fetched yet"],["带表头","With header"],["一键复制","Copy"],["已复制","Copied"],["已隐藏","Hidden"],["未上线","not online"],
+ ["未匹配","No team"],["人均","Per Person"],["合计","total"],["阶段","Stage"],["团队","Team"],["员工","Employee"],["时长","Online Time"],["在线","Online"],["离线","Offline"],["全部","All"],["隐藏","Hide"],["为 0"," = 0"]
+].sort((a,b) => b[0].length - a[0].length);
+const HAS_ZH = /[一-鿿]/;
+function toEn(t){
+  let e = t.replace(/共\s*(\d+)\s*行/g, "$1 rows").replace(/(\d+)\s*人/g, "$1 people").replace(/(\d+)\/(\d+)\s*在线/g, "$1/$2 online");
+  for (const [z, en] of EN_PHRASES) e = e.split(z).join(en);
+  e = e.replace(/（/g,"(").replace(/）/g,")").replace(/：/g,": ").replace(/，/g,", ").replace(/「|」/g,'"').replace(/、/g,", ").replace(/[一-鿿]+/g,"").replace(/\s{2,}/g," ").trim();
+  return e;
+}
+function bilingual(root){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+  nodes.forEach(t => {
+    const p = t.parentElement; if (!p || !HAS_ZH.test(t.nodeValue)) return;
+    if (p.closest(".en,script,style,textarea,.noen")) return;
+    if (!p.closest("table")) return; // 只给成绩表格加英文
+    const en = toEn(t.nodeValue); if (!en || HAS_ZH.test(en)) return;
+    if (p.tagName === "OPTION") { if (!p.dataset.en) { p.dataset.en = 1; t.nodeValue = t.nodeValue + " / " + en; } return; }
+    if (t.nextSibling && t.nextSibling.classList && t.nextSibling.classList.contains("en")) return;
+    const sp = document.createElement("span"); sp.className = "en"; sp.textContent = en;
+    t.after(sp);
+  });
+  root.querySelectorAll && root.querySelectorAll("input[placeholder]").forEach(i => { if (i.closest("table") && !i.dataset.en && HAS_ZH.test(i.placeholder)) { i.dataset.en = 1; i.placeholder += " / " + toEn(i.placeholder); } });
+}
+new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(a => { if (a.nodeType === 1 && !a.classList.contains("en")) bilingual(a); else if (a.nodeType === 3 && a.parentElement) bilingual(a.parentElement); }); })
+  .observe(document.body, {childList: true, subtree: true});
+
+go();
+bilingual(document.body);
+
+</script>
+</body>
+</html>
