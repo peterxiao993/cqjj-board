@@ -115,6 +115,14 @@ tr.dim td{color:var(--mute)}
   td.c-v1 .rate{display:inline-flex}
   .rate i{width:44px}
 }
+.tg{font-size:11px;font-weight:600;margin-left:4px;white-space:nowrap}
+.tg.ok{color:var(--ok)}.tg.bad{color:var(--bad)}
+.tgline{font-size:12px;color:var(--mute);margin-top:4px}
+.rk1{background:#ecfdf5}.rkN{background:#fef2f2}
+.trsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:0 16px}
+#rbody h3,#wbody h3{padding:0 16px}
+.spark{display:inline-flex;align-items:flex-end;gap:2px;height:22px;vertical-align:middle;margin-left:6px}
+.spark b{display:block;width:6px;background:var(--acc);border-radius:1px;min-height:1px}
 </style>
 </head>
 <body>
@@ -140,6 +148,13 @@ tr.dim td{color:var(--mute)}
     <div class="ynote noen">昨日全天的最终数据，按 T1 → T0 → S1 → S2 排列。「昨日成绩」：T1 / T0 为还款率，S1 为还款笔数，S2 为还款金额（₹）。列顺序为 阶段 / 员工账户 / 团队 / 昨日成绩 / 时长，点「一键复制」后可直接粘贴到 CQJJ 后台录入。<br>已去掉没有分配案件的行；同一员工如果在两个阶段都有案件，会各占一行。<span class="en">Yesterday's final results, ordered T1 → T0 → S1 → S2. "Yesterday's Result" = repayment rate for T1/T0, collected cases for S1, collected amount (₹) for S2. Rows with no assigned cases are removed; a person with cases in two stages appears once per stage.</span></div>
     <div id="ybody"></div>
   </div>
+  <div id="rview" hidden>
+    <div class="ynote noen">各团队今天的成绩排名（T1/T0 = 平均还款率，S1 = 还款笔数合计，S2 = 还款金额合计，JG = 回款工单合计）。「达标」= 按当前检查时间点的目标，达到目标的人数 / 总人数。绿色第 1 名，红色最后一名。</div>
+    <section class="sec" id="rbody"></section>
+  </div>
+  <div id="wview" hidden>
+    <section class="sec" id="wbody"></section>
+  </div>
   <div id="jview" hidden>
     <div class="ynote noen">外包金果当天的实时业绩：只统计 CQJJ 开头的员工，「回款工单」= 报表里的 Received Payment Work Orders。员工名字按金果后台原样显示，和 XW / ST 的团队对照表无关。<span class="en">Jinguo (outsourced) real-time results for today: CQJJ employees only; "Received Payment Orders" = Received Payment Work Orders in the report. Names are shown exactly as in the Jinguo system.</span></div>
     <section class="sec" id="jbody"></section>
@@ -148,9 +163,9 @@ tr.dim td{color:var(--mute)}
 </div>
 
 <!-- 金果成绩数据（独立于下面的看板数据块，实时/昨日任务不会改动它） -->
-<script id="jdata" type="application/json">{"date": "2026-12-22", "at": "2026-12-22 15:20", "source": "Agent Reach · Collection Analysis Report · Employee Performance", "rows": []}</script>
+<script id="jdata" type="application/json">{"date": "2026-12-22", "at": "2026-12-22 15:25", "source": "Agent Reach · Collection Analysis Report · Employee Performance", "rows": []}</script>
 <!-- 数据区：定时任务只替换这里的 JSON -->
-<meta name="robots" content="noindex,nofollow"><script>window.TEAM_LOCK = "MCD"; window.TEAM_LANG = "en"; window.TRACK_URL = "https://script.google.com/macros/s/AKfycbzOqLxjQFYs2eRmb5WLIGhK9-QcJqGOtZi5_DzTIQOE2Upcf-QggCFiRyyx-UDi6_jd-Q/exec";</script><script id="data" type="application/json">{"snapshot": "2026-12-22 15:19", "teams": {"CQJJ-Deepak Kumar": "MCD", "CQJJ-Sk Nasiruddin": "MCD", "CQJJ-Saurabh Singh": "MCD", "CQJJ-Tarun Kumar": "MCD", "CQJJ-Satya Prakash": "MCD", "CQJJ-Ajay Wadbude": "MCD", "CQJJ-Shivam Chaudhary": "MCD", "CQJJ-Prashant Chauhan": "MCD", "CQJJ-Pawan Kumar": "MCD", "CQJJ-Sanchit Chauhan": "MCD", "CQJJ-Saroj Kumar Nayak": "MCD", "CQJJ-Shweta Vikesh Terdalkar": "MCD", "CQJJ-Shivani Sharma": "MCD", "CQJJ-Sachin Kumar406": "MCD", "CQJJ-Kaushik Roy": "MCD", "CQJJ-Purnima Sharma": "MCD", "CQJJ-Rohit467": "MCD", "CQJJ-Tanuj Sharma": "MCD", "CQJJ-Deepika Gupta": "MCD", "CQJJ-Sachin Kumar": "MCD", "CQJJ-Sharad Gaur": "MCD", "CQJJ-Prince Chauhan": "MCD", "CQJJ-Sachin Bhardwaj": "MCD", "CQJJ-Anish Kumar414": "MCD", "CQJJ-Gogi Kaur": "MCD", "CQJJ-Satendra Kumar": "MCD", "CQJJ-Harshi Srivastava": "MCD"}, "projects": [{"id": "XW", "name": "XW", "stages": [{"id": "T-1", "label": "T1 · 前催", "metricLabel": "还款率", "date": "2026-12-22", "at": "2026-12-22 15:19", "cols": [{"k": "rate", "t": "还款率", "short": "还款率", "kpi": "平均还款率", "agg": "avg", "type": "pct", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": [["CQJJ-T-1-006", "CQJJ-Shivani Sharma", "在线", "29.03%", "4.87", "445"]], "source": "前催业绩报表 · 报表日期 2026-12-22 · 抓取于 17:49", "note": null, "acctType": {"CQJJ-T-1-006": "老户"}}, {"id": "T0", "label": "T0 · 当日", "metricLabel": "还款率", "date": "2026-12-22", "at": "2026-12-22 15:19", "cols": [{"k": "rate", "t": "还款率", "short": "还款率", "kpi": "平均还款率", "agg": "avg", "type": "pct", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": [["HC-CQJJ-T0-003", "CQJJ-Sachin Kumar406", "在线", "26.09%", "3.26", "486"], ["HC-CQJJ-T0-004", "CQJJ-Sharad Gaur", "在线", "20.83%", "2.75", "474"], ["HC-CQJJ-T0-002", "CQJJ-Sanchit Chauhan", "在线", "20.83%", "3.38", "436"], ["HC-CQJJ-T0-033", "CQJJ-Sachin Bhardwaj", "在线", "20.00%", "4.8", "476"], ["HC-CQJJ-T0-007", "CQJJ-Deepak Kumar", "在线", "12.50%", "3.17", "486"], ["CQJJ-T0-006", "CQJJ-Gogi Kaur", "在线", "13.64%", "4.68", "479"], ["HC-CQJJ-T0-010", "CQJJ-Saurabh Singh", "在线", "9.09%", "3.41", "487"], ["HC-CQJJ-T0-005", "CQJJ-Pawan Kumar", "在线", "8.70%", "4.57", "474"], ["HC-CQJJ-T0-001", "CQJJ-Prashant Chauhan", "在线", "4.00%", "4.16", "481"]], "source": "前催业绩报表 · 报表日期 2026-12-22 · 抓取于 17:49", "note": null, "acctType": {"HC-CQJJ-T0-003": "老户", "HC-CQJJ-T0-004": "新户", "HC-CQJJ-T0-002": "新户", "HC-CQJJ-T0-033": "新户", "HC-CQJJ-T0-007": "新户", "CQJJ-T0-006": "老户", "HC-CQJJ-T0-010": "老户", "HC-CQJJ-T0-005": "老户", "HC-CQJJ-T0-001": "新户"}}, {"id": "S1", "label": "S1 · 逾期笔数", "metricLabel": "还款笔数", "date": "2026-12-22", "at": "2026-12-22 15:19", "cols": [{"k": "repay", "t": "还款(笔)", "short": "还款笔数", "kpi": "还款笔数合计", "agg": "sum", "type": "int", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": [["HC-CQJJ-S1-013", "CQJJ-Harshi Srivastava", "在线", "3", "0", "443"]], "source": "逾期业绩报表 · B库存视角 · 笔数报表 · 报表日期 2026-12-22 · 抓取于 17:49", "note": null}, {"id": "S2", "label": "S2 · 逾期金额", "metricLabel": "还款金额", "date": "2026-12-22", "at": "2026-12-22 15:19", "cols": [{"k": "repay", "t": "还款金额", "short": "还款金额", "kpi": "还款金额合计", "agg": "sum", "type": "inr", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": [["HC-CQJJ-S2-016", "CQJJ-Deepika Gupta", "在线", "0", "253"], ["HC-CQJJ-S2-017", "CQJJ-Ajay Wadbude", "在线", "0", "322"], ["HC-CQJJ-S2-007", "CQJJ-Saroj Kumar Nayak", "在线", "0", "488"], ["HC-CQJJ-S2-019", "CQJJ-Satya Prakash", "离线", "0", "—"], ["HC-CQJJ-S2-003", "CQJJ-Rohit467", "离线", "0", "—"]], "source": "逾期业绩报表 · B库存视角 · 金额报表 · 报表日期 2026-12-22 · 抓取于 17:49", "note": null}]}, {"id": "ST", "name": "ST", "stages": [{"id": "T-1", "label": "T1 · 前催", "metricLabel": "还款率", "date": "2026-12-22", "at": "2026-12-22 15:20", "cols": [{"k": "rate", "t": "还款率", "short": "还款率", "kpi": "平均还款率", "agg": "avg", "type": "pct", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": null, "source": null, "note": "今日后台无此阶段数据", "acctType": {}}, {"id": "T0", "label": "T0 · 当日", "metricLabel": "还款率", "date": "2026-12-22", "at": "2026-12-22 15:20", "cols": [{"k": "rate", "t": "还款率", "short": "还款率", "kpi": "平均还款率", "agg": "avg", "type": "pct", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": null, "source": "前催业绩报表 · 报表日期 2026-12-22 · 抓取于 17:49", "note": "MCD 今天在这个阶段没有人"}, {"id": "S1", "label": "S1 · 逾期笔数", "metricLabel": "还款笔数", "date": "2026-12-22", "at": "2026-12-22 15:20", "cols": [{"k": "repay", "t": "还款(笔)", "short": "还款笔数", "kpi": "还款笔数合计", "agg": "sum", "type": "int", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": null, "source": null, "note": "今日后台无此阶段数据"}, {"id": "S2", "label": "S2 · 逾期金额", "metricLabel": "还款金额", "date": "2026-12-22", "at": "2026-12-22 15:20", "cols": [{"k": "repay", "t": "还款金额", "short": "还款金额", "kpi": "还款金额合计", "agg": "sum", "type": "inr", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": null, "source": "逾期业绩报表 · B库存视角 · 金额报表 · 报表日期 2026-12-22 · 抓取于 17:49", "note": "MCD 今天在这个阶段没有人"}]}], "yesterday": {"date": "2026-12-21", "at": "2026-12-22 07:55", "projects": {"XW": [["T-1", "CQJJ-Shivani Sharma", 70.97, null, null, 758, "老户"], ["T0", "CQJJ-Saurabh Singh", 52.17, null, null, 725, "老户"], ["T0", "CQJJ-Sachin Bhardwaj", 33.33, null, null, 724, "新户"], ["T0", "CQJJ-Deepak Kumar", 33.33, null, null, 729, "新户"], ["T0", "CQJJ-Sanchit Chauhan", 33.33, null, null, 843, "新户"], ["T0", "CQJJ-Pawan Kumar", 32, null, null, 786, "老户"], ["T0", "CQJJ-Sachin Kumar406", 28, null, null, 675, "老户"], ["T0", "CQJJ-Gogi Kaur", 28, null, null, 772, "老户"], ["T0", "CQJJ-Prashant Chauhan", 25, null, null, 819, "新户"], ["T0", "CQJJ-Sharad Gaur", 19.05, null, null, 665, "新户"], ["S1", "CQJJ-Harshi Srivastava", null, 1, null, 811], ["S2", "CQJJ-Deepika Gupta", null, null, 0, 0], ["S2", "CQJJ-Ajay Wadbude", null, null, 0, 490], ["S2", "CQJJ-Saroj Kumar Nayak", null, null, 0, 644], ["S2", "CQJJ-Satya Prakash", null, null, 0, 312]], "ST": []}}}</script>
+<meta name="robots" content="noindex,nofollow"><script>window.TEAM_LOCK = "MCD"; window.TEAM_LANG = "en"; window.TRACK_URL = "https://script.google.com/macros/s/AKfycbzOqLxjQFYs2eRmb5WLIGhK9-QcJqGOtZi5_DzTIQOE2Upcf-QggCFiRyyx-UDi6_jd-Q/exec";</script><script id="data" type="application/json">{"snapshot": "2026-12-22 15:24", "teams": {"CQJJ-Deepak Kumar": "MCD", "CQJJ-Sk Nasiruddin": "MCD", "CQJJ-Saurabh Singh": "MCD", "CQJJ-Tarun Kumar": "MCD", "CQJJ-Satya Prakash": "MCD", "CQJJ-Ajay Wadbude": "MCD", "CQJJ-Shivam Chaudhary": "MCD", "CQJJ-Prashant Chauhan": "MCD", "CQJJ-Pawan Kumar": "MCD", "CQJJ-Sanchit Chauhan": "MCD", "CQJJ-Saroj Kumar Nayak": "MCD", "CQJJ-Shweta Vikesh Terdalkar": "MCD", "CQJJ-Shivani Sharma": "MCD", "CQJJ-Sachin Kumar406": "MCD", "CQJJ-Kaushik Roy": "MCD", "CQJJ-Purnima Sharma": "MCD", "CQJJ-Rohit467": "MCD", "CQJJ-Tanuj Sharma": "MCD", "CQJJ-Deepika Gupta": "MCD", "CQJJ-Sachin Kumar": "MCD", "CQJJ-Sharad Gaur": "MCD", "CQJJ-Prince Chauhan": "MCD", "CQJJ-Sachin Bhardwaj": "MCD", "CQJJ-Anish Kumar414": "MCD", "CQJJ-Gogi Kaur": "MCD", "CQJJ-Satendra Kumar": "MCD", "CQJJ-Harshi Srivastava": "MCD"}, "projects": [{"id": "XW", "name": "XW", "stages": [{"id": "T-1", "label": "T1 · 前催", "metricLabel": "还款率", "date": "2026-12-22", "at": "2026-12-22 15:24", "cols": [{"k": "rate", "t": "还款率", "short": "还款率", "kpi": "平均还款率", "agg": "avg", "type": "pct", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": [["CQJJ-T-1-006", "CQJJ-Shivani Sharma", "在线", "32.26%", "4.87", "450"]], "source": "前催业绩报表 · 报表日期 2026-12-22 · 抓取于 17:54", "note": null, "acctType": {"CQJJ-T-1-006": "老户"}}, {"id": "T0", "label": "T0 · 当日", "metricLabel": "还款率", "date": "2026-12-22", "at": "2026-12-22 15:24", "cols": [{"k": "rate", "t": "还款率", "short": "还款率", "kpi": "平均还款率", "agg": "avg", "type": "pct", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": [["HC-CQJJ-T0-003", "CQJJ-Sachin Kumar406", "在线", "30.43%", "3.26", "491"], ["HC-CQJJ-T0-004", "CQJJ-Sharad Gaur", "在线", "20.83%", "2.75", "479"], ["HC-CQJJ-T0-002", "CQJJ-Sanchit Chauhan", "在线", "20.83%", "3.38", "441"], ["HC-CQJJ-T0-033", "CQJJ-Sachin Bhardwaj", "在线", "20.00%", "4.8", "481"], ["HC-CQJJ-T0-007", "CQJJ-Deepak Kumar", "在线", "12.50%", "3.17", "491"], ["CQJJ-T0-006", "CQJJ-Gogi Kaur", "在线", "13.64%", "4.68", "484"], ["HC-CQJJ-T0-010", "CQJJ-Saurabh Singh", "在线", "9.09%", "3.5", "492"], ["HC-CQJJ-T0-005", "CQJJ-Pawan Kumar", "在线", "8.70%", "4.65", "479"], ["HC-CQJJ-T0-001", "CQJJ-Prashant Chauhan", "在线", "4.00%", "4.16", "486"]], "source": "前催业绩报表 · 报表日期 2026-12-22 · 抓取于 17:54", "note": null, "acctType": {"HC-CQJJ-T0-003": "老户", "HC-CQJJ-T0-004": "新户", "HC-CQJJ-T0-002": "新户", "HC-CQJJ-T0-033": "新户", "HC-CQJJ-T0-007": "新户", "CQJJ-T0-006": "老户", "HC-CQJJ-T0-010": "老户", "HC-CQJJ-T0-005": "老户", "HC-CQJJ-T0-001": "新户"}}, {"id": "S1", "label": "S1 · 逾期笔数", "metricLabel": "还款笔数", "date": "2026-12-22", "at": "2026-12-22 15:24", "cols": [{"k": "repay", "t": "还款(笔)", "short": "还款笔数", "kpi": "还款笔数合计", "agg": "sum", "type": "int", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": [["HC-CQJJ-S1-013", "CQJJ-Harshi Srivastava", "在线", "3", "0", "448"]], "source": "逾期业绩报表 · B库存视角 · 笔数报表 · 报表日期 2026-12-22 · 抓取于 17:54", "note": null}, {"id": "S2", "label": "S2 · 逾期金额", "metricLabel": "还款金额", "date": "2026-12-22", "at": "2026-12-22 15:24", "cols": [{"k": "repay", "t": "还款金额", "short": "还款金额", "kpi": "还款金额合计", "agg": "sum", "type": "inr", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": [["HC-CQJJ-S2-016", "CQJJ-Deepika Gupta", "离线", "0", "253"], ["HC-CQJJ-S2-017", "CQJJ-Ajay Wadbude", "在线", "0", "327"], ["HC-CQJJ-S2-007", "CQJJ-Saroj Kumar Nayak", "在线", "0", "493"], ["HC-CQJJ-S2-019", "CQJJ-Satya Prakash", "离线", "0", "—"], ["HC-CQJJ-S2-003", "CQJJ-Rohit467", "离线", "0", "—"]], "source": "逾期业绩报表 · B库存视角 · 金额报表 · 报表日期 2026-12-22 · 抓取于 17:54", "note": null}]}, {"id": "ST", "name": "ST", "stages": [{"id": "T-1", "label": "T1 · 前催", "metricLabel": "还款率", "date": "2026-12-22", "at": "2026-12-22 15:25", "cols": [{"k": "rate", "t": "还款率", "short": "还款率", "kpi": "平均还款率", "agg": "avg", "type": "pct", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": null, "source": null, "note": "今日后台无此阶段数据", "acctType": {}}, {"id": "T0", "label": "T0 · 当日", "metricLabel": "还款率", "date": "2026-12-22", "at": "2026-12-22 15:25", "cols": [{"k": "rate", "t": "还款率", "short": "还款率", "kpi": "平均还款率", "agg": "avg", "type": "pct", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": null, "source": "前催业绩报表 · 报表日期 2026-12-22 · 抓取于 17:54", "note": "MCD 今天在这个阶段没有人"}, {"id": "S1", "label": "S1 · 逾期笔数", "metricLabel": "还款笔数", "date": "2026-12-22", "at": "2026-12-22 15:25", "cols": [{"k": "repay", "t": "还款(笔)", "short": "还款笔数", "kpi": "还款笔数合计", "agg": "sum", "type": "int", "num": true}, {"k": "freq", "t": "催收频次", "short": "催收频次", "kpi": "平均催收频次", "agg": "avg", "type": "num", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": null, "source": null, "note": "今日后台无此阶段数据"}, {"id": "S2", "label": "S2 · 逾期金额", "metricLabel": "还款金额", "date": "2026-12-22", "at": "2026-12-22 15:25", "cols": [{"k": "repay", "t": "还款金额", "short": "还款金额", "kpi": "还款金额合计", "agg": "sum", "type": "inr", "num": true}, {"k": "mins", "t": "时长(min)", "short": "平均时长", "kpi": "平均在线时长(min)", "agg": "avg", "type": "mins", "num": true}], "rows": null, "source": "逾期业绩报表 · B库存视角 · 金额报表 · 报表日期 2026-12-22 · 抓取于 17:54", "note": "MCD 今天在这个阶段没有人"}]}], "yesterday": {"date": "2026-12-21", "at": "2026-12-22 07:55", "projects": {"XW": [["T-1", "CQJJ-Shivani Sharma", 70.97, null, null, 758, "老户"], ["T0", "CQJJ-Saurabh Singh", 52.17, null, null, 725, "老户"], ["T0", "CQJJ-Sachin Bhardwaj", 33.33, null, null, 724, "新户"], ["T0", "CQJJ-Deepak Kumar", 33.33, null, null, 729, "新户"], ["T0", "CQJJ-Sanchit Chauhan", 33.33, null, null, 843, "新户"], ["T0", "CQJJ-Pawan Kumar", 32, null, null, 786, "老户"], ["T0", "CQJJ-Sachin Kumar406", 28, null, null, 675, "老户"], ["T0", "CQJJ-Gogi Kaur", 28, null, null, 772, "老户"], ["T0", "CQJJ-Prashant Chauhan", 25, null, null, 819, "新户"], ["T0", "CQJJ-Sharad Gaur", 19.05, null, null, 665, "新户"], ["S1", "CQJJ-Harshi Srivastava", null, 1, null, 811], ["S2", "CQJJ-Deepika Gupta", null, null, 0, 0], ["S2", "CQJJ-Ajay Wadbude", null, null, 0, 490], ["S2", "CQJJ-Saroj Kumar Nayak", null, null, 0, 644], ["S2", "CQJJ-Satya Prakash", null, null, 0, 312]], "ST": []}}}</script>
 <script>
 const D = JSON.parse(document.getElementById("data").textContent);
 try { const jd = document.getElementById("jdata"); if (jd) D.jinguo = JSON.parse(jd.textContent); } catch(e) {}
@@ -230,6 +245,8 @@ function fromHash(){
   if (location.hash.startsWith("#team")) { st.mode = "team"; const t = decodeURIComponent(location.hash.slice(6)); if (t) st.tteam = t; return; }
   if (location.hash === "#yesterday") { st.p = "Y"; return; }
   if (location.hash === "#jinguo") { st.p = "J"; return; }
+  if (location.hash === "#ranking") { st.p = "R"; return; }
+  if (location.hash === "#trend") { st.p = "W"; return; }
   const m = location.hash.slice(1).split("-");
   if (m[0] && D.projects.some(p => p.id === m[0])) { st.p = m[0]; st.s = m.slice(1).join("-") || null; }
 }
@@ -249,11 +266,36 @@ function pickStage(){
 $("ts").textContent = D.snapshot;
 document.querySelector(".ts").firstChild.textContent = "最近更新 ";
 
+// ===== 目标（按印度时间检查点） =====
+const TG = D.targets_now || {cp: "", t: {}, day: {}};
+const SID = id => id === "T-1" ? "T1" : id;
+function tgtVal(s, c, d){
+  const sid = SID(s.id);
+  if (c.k === "freq") return TG.t["FREQ_" + sid];
+  if (c !== s.cols[0]) return undefined;
+  if (sid === "T1" || sid === "T0") return TG.t[sid + (d.ctype === "老户" ? "老" : "新")];
+  return TG.t[sid];
+}
+function tgBadge(s, c, d){
+  const t = tgtVal(s, c, d), v = d[c.k];
+  if (t == null || d.noStaff) return "";
+  const ok = (v || 0) >= t;
+  const ts = c.type === "inr" ? ">0" : (c.type === "pct" ? t + "%" : String(t));
+  return `<span class="tg ${ok ? "ok" : "bad"}" title="目标 ${esc(TG.cp)}">${ok ? "✓" : "/ " + esc(ts)}</span>`;
+}
+function onTarget(s, rows){
+  const c = s.cols[0]; let n = 0, ok = 0;
+  rows.forEach(d => { const t = tgtVal(s, c, d); if (t == null || d.noStaff) return; n++; if ((d[c.k] || 0) >= t) ok++; });
+  return n ? {n, ok} : null;
+}
+
 function renderTabs(){
   $("ptabs").innerHTML = D.projects.map(p => {
     const ready = p.stages.some(s => s.rows);
     return `<button data-p="${p.id}" class="${p.id===st.p?'on':''}">${esc(p.name)}${ready?'':'<small>待接入</small>'}</button>`;
   }).join("") + (D.jinguo ? `<button data-p="J" class="${st.p==='J'?'on':''}">金果成绩</button>` : "")
+    + (window.TEAM_LOCK ? "" : `<button data-p="R" class="${st.p==='R'?'on':''}">团队排行</button>`)
+    + (D.trend && D.trend.days && Object.keys(D.trend.teams || {}).length ? `<button data-p="W" class="${st.p==='W'?'on':''}">一周趋势</button>` : "")
     + (D.yesterday ? `<button data-p="Y" class="${st.p==='Y'?'on':''}">昨日数据<small>${esc(D.yesterday.date.slice(5))}</small></button>` : "");
 }
 $("ptabs").onclick = e => { const b = e.target.closest("button"); if(!b) return; st.p = b.dataset.p; st.s = null; st.sort = null; go(); };
@@ -275,6 +317,7 @@ function renderStages(){
       <div class="n">${esc(s.id)}<span>${k.online}/${k.staff} 在线</span></div>
       <div class="m">${s.cols.map(c => `<div>${esc(c.short||c.kpi)}<b>${fmtAgg(k.agg[c.k], c)}</b></div>`).join("")}</div>
       ${ctLine(s, k)}
+      ${(() => { const o = onTarget(s, s.rows.filter(d => !d.noStaff && teamOk(d) && !isHidden(s, d))); return o ? `<div class="tgline">目标 ${esc(TG.cp)} · 达标 <b style="color:${o.ok===o.n?'var(--ok)':'var(--bad)'}">${o.ok}/${o.n}</b></div>` : ""; })()}
     </button>`;
   }).join("");
 }
@@ -326,7 +369,7 @@ function cell(s, c, d, cls){
   const v = d[c.k];
   const w = v==null ? 0 : c.type === "pct" ? Math.min(v,100) : (s.max[c.k] ? Math.min(v/s.max[c.k]*100,100) : 0);
   const bar = cls === "c-v0" ? `<i><b style="width:${w}%;background:${barColor(c,v)}"></b></i>` : "";
-  return `<td class="num ${cls}" data-l="${esc(c.t)}"><div class="rate">${fmt(v,c.type)}${bar}</div></td>`;
+  return `<td class="num ${cls}" data-l="${esc(c.t)}"><div class="rate">${fmt(v,c.type)}${tgBadge(s, c, d)}${bar}</div></td>`;
 }
 
 function renderRows(){
@@ -416,7 +459,63 @@ function renderJinguo(){
     </div>
     <table class="ytbl"><thead><tr><th class="rk">#</th><th>员工</th><th>员工ID</th><th class="num">回款工单</th></tr></thead>
     <tbody>${rows.map((r,i) => `<tr><td class="rk">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td>
-      <td class="num"><div class="rate">${r[2]}<i><b style="width:${(r[2]/max*100).toFixed(0)}%;background:var(--acc)"></b></i></div></td></tr>`).join("")}</tbody></table>`;
+      <td class="num"><div class="rate">${r[2]}${TG.t.JG != null ? `<span class="tg ${r[2] >= TG.t.JG ? "ok" : "bad"}">${r[2] >= TG.t.JG ? "✓" : "/ " + TG.t.JG}</span>` : ""}<i><b style="width:${(r[2]/max*100).toFixed(0)}%;background:var(--acc)"></b></i></div></td></tr>`).join("")}</tbody></table>`;
+}
+
+// ===== 团队排行 =====
+const KFMT = (k, v) => v == null ? "--" : /T1$|T0$/.test(k) ? v.toFixed(1) + "%" : /S2$/.test(k) ? "₹" + Math.round(v).toLocaleString("en-IN") : String(Math.round(v * 100) / 100);
+function teamAgg(){
+  const out = {}, order = [];
+  D.projects.forEach(p => p.stages.forEach(s => {
+    if (!s.rows) return;
+    const key = p.id + " " + SID(s.id), c0 = s.cols[0], by = {};
+    s.rows.forEach(d => { if (d.noStaff || isIdle(s, d)) return; const t = TEAMS[d.staff]; if (!t) return; (by[t] = by[t] || []).push(d); });
+    if (!Object.keys(by).length) return;
+    order.push(key);
+    Object.entries(by).forEach(([t, rows]) => {
+      const vals = rows.map(d => d[c0.k] || 0);
+      const v = c0.agg === "sum" ? sum(vals) : avg(vals);
+      (out[key] = out[key] || {})[t] = {v, n: rows.length, ot: onTarget(s, rows)};
+    });
+  }));
+  if (D.jinguo && D.jinguo.rows.length) {
+    const by = {};
+    D.jinguo.rows.forEach(r => { const t = jgTeam(r[0]); if (t) (by[t] = by[t] || []).push(+r[2] || 0); });
+    if (Object.keys(by).length) { order.push("JG");
+      Object.entries(by).forEach(([t, v]) => { const n = v.length, ok = TG.t.JG != null ? v.filter(x => x >= TG.t.JG).length : null;
+        (out.JG = out.JG || {})[t] = {v: sum(v), n, ot: ok == null ? null : {ok, n}}; }); }
+  }
+  return {out, order};
+}
+function renderRanking(){
+  const {out, order} = teamAgg();
+  $("rbody").innerHTML = `<div class="sech"><h2>团队排行<span class="src">${esc(D.snapshot)}${TG.cp ? " · 目标检查点 " + esc(TG.cp) : ""}</span></h2></div>` + (order.map(k => {
+    const list = Object.entries(out[k]).sort((a, b) => (b[1].v || 0) - (a[1].v || 0));
+    return `<h3 style="margin:14px 0 6px;font-size:14px">${esc(k)}</h3><table class="ytbl"><thead><tr><th class="rk">#</th><th>团队</th><th class="num">${/T1$|T0$/.test(k) ? "平均还款率" : "合计"}</th><th class="num">人数</th><th class="num">达标</th></tr></thead>
+      <tbody>${list.map(([t, o], i) => `<tr class="${list.length > 1 && i === 0 ? "rk1" : list.length > 1 && i === list.length - 1 ? "rkN" : ""}"><td class="rk">${i + 1}</td><td>${esc(t)}</td><td class="num"><b>${KFMT(k, o.v)}</b></td><td class="num">${o.n}</td><td class="num">${o.ot ? o.ot.ok + "/" + o.ot.n : "--"}</td></tr>`).join("")}</tbody></table>`;
+  }).join("") || `<div class="empty">还没有数据</div>`);
+}
+// ===== 一周趋势 =====
+function renderTrend(){
+  const KO = k => (k.startsWith("ST") ? 10 : k === "JG" ? 20 : 0) + (["T1","T0","S1","S2"].indexOf(k.split(" ")[1]) + 1);
+  const T = D.trend, keys = [...new Set(Object.values(T.teams).flatMap(m => Object.keys(m)))].sort((a, b) => KO(a) - KO(b));
+  if (!st.wk || !keys.includes(st.wk)) st.wk = keys[0];
+  const teams = Object.keys(T.teams).sort();
+  if (st.wt && !teams.includes(st.wt)) st.wt = "";
+  const k = st.wk, days = T.days.map(d => d.slice(5));
+  const spark = arr => { const m = Math.max(1e-9, ...arr.map(v => v || 0)); return `<span class="spark">${arr.map(v => `<b style="height:${v == null ? 0 : Math.max(1, (v / m * 22)).toFixed(0)}px;${v == null ? "background:transparent" : ""}"></b>`).join("")}</span>`; };
+  const tRows = teams.filter(t => T.teams[t][k]).map(t => { const a = T.teams[t][k];
+    return `<tr><td>${esc(t)}${spark(a)}</td>${a.map(v => `<td class="num">${KFMT(k, v)}</td>`).join("")}</tr>`; }).join("");
+  const ppl = T.people.filter(p => p[0] === k && (!st.wt || p[2] === st.wt)).sort((a, b) => sum(b[3].map(v => v || 0)) - sum(a[3].map(v => v || 0)));
+  const pRows = ppl.map(p => `<tr><td>${esc(p[1])}${spark(p[3])}</td><td>${esc(p[2] || "")}</td>${p[3].map(v => `<td class="num">${v == null ? "" : KFMT(k, v)}</td>`).join("")}</tr>`).join("");
+  $("wbody").innerHTML = `<div class="sech"><h2>一周趋势<span class="src">${esc(T.days[0])} ~ ${esc(T.days[T.days.length - 1])} · 每天最终成绩</span></h2></div>
+    <div class="trsel"><select id="wk">${keys.map(x => `<option ${x === k ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+    ${window.TEAM_LOCK ? "" : `<select id="wt"><option value="">全部团队</option>${teams.map(t => `<option ${t === st.wt ? "selected" : ""} value="${esc(t)}">${esc(t)}</option>`).join("")}</select>`}</div>
+    ${!tRows ? "" : `<table class="ytbl"><thead><tr><th>团队</th>${days.map(d => `<th class="num">${d}</th>`).join("")}</tr></thead><tbody>${tRows}</tbody></table>`}
+    <h3 style="margin:14px 0 6px;font-size:14px">每个人 · ${esc(k)}</h3>
+    <table class="ytbl"><thead><tr><th>员工</th><th>团队</th>${days.map(d => `<th class="num">${d}</th>`).join("")}</tr></thead><tbody>${pRows || `<tr><td colspan="${days.length + 2}" class="empty">没有数据</td></tr>`}</tbody></table>`;
+  $("wk").onchange = e => { st.wk = e.target.value; renderTrend(); };
+  const wt = $("wt"); if (wt) wt.onchange = e => { st.wt = e.target.value; renderTrend(); };
 }
 
 // ===== 团队模式：一个团队在所有产品、所有阶段的成绩 =====
@@ -454,9 +553,10 @@ function renderTeamMode(){
     const vals = rows.map(d => d[c0.k]).filter(v => v != null);
     const agg = c0.agg === "sum" ? vals.reduce((a, b) => a + b, 0) : (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
     const cols = s.cols;
-    blocks.push(`<section class="sec tsec"><div class="sech"><h2>${esc(p.name)} · ${esc(s.id)}<span class="src">${rows.length} 人 · ${esc(c0.kpi)} ${fmtAgg(agg, c0)} · 抓取于 ${esc((s.at||"").slice(11))}</span></h2></div>
+    const ot = onTarget(s, rows);
+    blocks.push(`<section class="sec tsec"><div class="sech"><h2>${esc(p.name)} · ${esc(s.id)}<span class="src">${rows.length} 人 · ${esc(c0.kpi)} ${fmtAgg(agg, c0)}${ot ? ` · 达标 ${ot.ok}/${ot.n}` : ""} · 抓取于 ${esc((s.at||"").slice(11))}</span></h2></div>
       <table class="ytbl"><thead><tr><th>员工</th><th class="ca">分案账户</th>${cols.map((c,i) => `<th class="num">${esc(c.t)}</th>${i===0?'<th>在线</th>':''}`).join("")}</tr></thead>
-      <tbody>${rows.map(d => `<tr><td>${esc(d.staff)}${ctTag(d)}</td><td class="ca">${esc(d.acct)}</td>${cols.map((c,i) => `<td class="num">${fmt(d[c.k], c.type)}</td>${i===0?`<td><span class="tag ${d.online==='在线'?'on-l':'off-l'}">${esc(d.online)}</span></td>`:''}`).join("")}</tr>`).join("")}</tbody></table></section>`);
+      <tbody>${rows.map(d => `<tr><td>${esc(d.staff)}${ctTag(d)}</td><td class="ca">${esc(d.acct)}</td>${cols.map((c,i) => `<td class="num">${fmt(d[c.k], c.type)}${tgBadge(s, c, d)}</td>${i===0?`<td><span class="tag ${d.online==='在线'?'on-l':'off-l'}">${esc(d.online)}</span></td>`:''}`).join("")}</tr>`).join("")}</tbody></table></section>`);
   }));
   // 金果
   let jgN = 0;
@@ -467,7 +567,7 @@ function renderTeamMode(){
       const tot = rows.reduce((a, r) => a + (+r[2] || 0), 0);
       blocks.push(`<section class="sec tsec"><div class="sech"><h2>金果 · 今日回款工单<span class="src">${rows.length} 人 · 合计 ${tot} · 抓取于 ${esc(D.jinguo.at.slice(11))}</span></h2></div>
         <table class="ytbl"><thead><tr><th>员工</th><th>员工ID</th><th class="num">回款工单</th></tr></thead>
-        <tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="num">${r[2]}</td></tr>`).join("")}</tbody></table></section>`);
+        <tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="num">${r[2]}${TG.t.JG != null ? `<span class="tg ${r[2] >= TG.t.JG ? "ok" : "bad"}">${r[2] >= TG.t.JG ? "✓" : "/ " + TG.t.JG}</span>` : ""}</td></tr>`).join("")}</tbody></table></section>`);
     }
   }
   const jgMiss = D.jinguo ? D.jinguo.rows.filter(r => !jgTeam(r[0])).map(r => r[0]) : [];
@@ -485,7 +585,10 @@ function go(){
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === st.mode));
   const isT = st.mode === "team";
   $("tview").hidden = !isT; $("ptabs").hidden = isT;
-  if (isT) { ["live","yview","jview","foot"].forEach(id => $(id).hidden = true); history.replaceState(null, "", "#team-" + encodeURIComponent(st.tteam || "")); renderTeamMode(); history.replaceState(null, "", "#team-" + encodeURIComponent(st.tteam)); return; }
+  if (isT) { ["live","yview","jview","rview","wview","foot"].forEach(id => $(id).hidden = true); history.replaceState(null, "", "#team-" + encodeURIComponent(st.tteam || "")); renderTeamMode(); history.replaceState(null, "", "#team-" + encodeURIComponent(st.tteam)); return; }
+  $("rview").hidden = st.p !== "R"; $("wview").hidden = st.p !== "W";
+  if (st.p === "R" || st.p === "W") { ["live","yview","jview","foot"].forEach(id => $(id).hidden = true);
+    history.replaceState(null, "", st.p === "R" ? "#ranking" : "#trend"); renderTabs(); st.p === "R" ? renderRanking() : renderTrend(); return; }
   const isJ = st.p === "J";
   $("jview").hidden = !isJ; $("foot").hidden = isJ;
   if (isJ) { $("live").hidden = true; $("yview").hidden = true; history.replaceState(null, "", "#jinguo"); renderTabs(); renderJinguo(); return; }
@@ -559,7 +662,8 @@ if (window.TEAM_LANG !== "en") new MutationObserver(ms => { for (const m of ms) 
   send("open");
 })();
 // ===== 纯英文模式（团队专属页面用：window.TEAM_LANG = "en"） =====
-const EN_EXTRA = [["新户","New"],["老户","Old"],["新老户","New+Old"],["今天在这个阶段没有人"," has no members in this stage today"],
+const EN_EXTRA = [["团队排行","Team Ranking"],["一周趋势","7-Day Trend"],["每天最终成绩","final result each day"],["每个人","Each person"],
+ ["目标检查点","target checkpoint"],["目标","Target"],["达标","On target"],["没有数据","No data"],["还没有数据","No data yet"],["新户","New"],["老户","Old"],["新老户","New+Old"],["今天在这个阶段没有人"," has no members in this stage today"],
  ["按 T1 → T0 → S1 → S2 排列","ordered T1 → T0 → S1 → S2"],["已去掉没有分配案件的行","rows without cases removed"],
  ["已隐藏","Hidden"],["搜索员工 / 分案账户","Search employee / case account"],["搜索","Search"],["今日","Today"],["昨日","Yesterday"],
  ["条","rows"],["名","people"],["账户","accounts"],["不计入汇总","excluded from totals"]];
